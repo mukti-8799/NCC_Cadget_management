@@ -35,7 +35,9 @@ class DatabaseSeeder extends Seeder
         $unitAir = Unit::create([
             'name' => '3rd Gujarat Air Squadron NCC',
             'type' => 'Air Force',
-            'district' => 'Rajkot',
+            'district' => 'Rajkot',git remote add origin https://github.com/mukti-8799/NCC_Cadget_management.git
+            git push -u origin main
+            
             'group_hq' => 'Rajkot Group HQ',
             'state' => 'Gujarat',
         ]);
