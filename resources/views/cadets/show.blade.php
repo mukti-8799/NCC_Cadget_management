@@ -4,16 +4,372 @@
 
 @section('styles')
 <style>
+    /* Genuine CR80 NCC ID Card Styles */
+    .id-cards-wrapper {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 20px;
+    }
+
+    .ncc-id-card {
+        width: 380px;
+        height: 240px;
+        background-color: #ffffff;
+        border: 1.5px solid #0d2b45;
+        border-radius: 10px;
+        overflow: hidden;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 8px 22px rgba(13, 43, 69, 0.16);
+        font-family: 'Inter', sans-serif;
+        color: #18222f;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    .id-card-side-label {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        color: #64748b;
+        text-align: center;
+        margin-bottom: 6px;
+    }
+
+    .id-tricolor {
+        height: 5px;
+        width: 100%;
+        flex-shrink: 0;
+        background: linear-gradient(
+            90deg,
+            #d32f2f 0%, #d32f2f 33.333%,
+            #0d2b45 33.333%, #0d2b45 66.666%,
+            #0288d1 66.666%, #0288d1 100%
+        );
+    }
+
+    .id-front-header {
+        background: #0d2b45;
+        color: #ffffff;
+        padding: 7px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    .id-front-header img {
+        height: 36px;
+        width: auto;
+        object-fit: contain;
+        flex-shrink: 0;
+    }
+
+    .id-front-org {
+        font-family: 'Rajdhani', sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        line-height: 1.05;
+        margin: 0;
+    }
+
+    .id-front-sub {
+        font-size: 8.5px;
+        color: rgba(255, 255, 255, 0.82);
+        letter-spacing: 0.4px;
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .id-tag-pill {
+        background: #f5a623;
+        color: #0d2b45;
+        font-size: 7.5px;
+        font-weight: 800;
+        letter-spacing: 0.6px;
+        padding: 2px 6px;
+        border-radius: 3px;
+        text-transform: uppercase;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .id-front-body {
+        position: relative;
+        flex: 1;
+        display: flex;
+        gap: 11px;
+        padding: 10px 12px 6px;
+        align-items: stretch;
+        overflow: hidden;
+    }
+
+    .id-watermark {
+        position: absolute;
+        top: 52%;
+        left: 58%;
+        transform: translate(-50%, -50%);
+        height: 118px;
+        opacity: 0.06;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .id-photo-col {
+        width: 78px;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .id-photo-frame {
+        width: 76px;
+        height: 92px;
+        border: 1.5px solid #0d2b45;
+        border-radius: 4px;
+        padding: 2px;
+        background: #ffffff;
+    }
+
+    .id-photo-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 2px;
+    }
+
+    .id-blood-pill {
+        width: 100%;
+        text-align: center;
+        background: #fdf2f2;
+        color: #b91c1c;
+        border: 1px solid #f5c2c2;
+        font-size: 8.5px;
+        font-weight: 700;
+        padding: 2px 4px;
+        border-radius: 3px;
+        line-height: 1.2;
+    }
+
+    .id-info-col {
+        flex: 1;
+        min-width: 0;
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .id-cadet-name {
+        font-size: 13.5px;
+        font-weight: 800;
+        color: #0d2b45;
+        text-transform: uppercase;
+        line-height: 1.15;
+        letter-spacing: 0.2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .id-rank-line {
+        font-size: 9px;
+        font-weight: 700;
+        color: #b45309;
+        text-transform: uppercase;
+        letter-spacing: 0.35px;
+        margin-bottom: 3px;
+    }
+
+    .id-fields {
+        font-size: 9px;
+        line-height: 1.48;
+    }
+
+    .id-field-row {
+        display: flex;
+        gap: 4px;
+        align-items: baseline;
+    }
+
+    .id-field-label {
+        width: 56px;
+        flex-shrink: 0;
+        color: #64748b;
+        font-weight: 600;
+        font-size: 8px;
+        text-transform: uppercase;
+    }
+
+    .id-field-val {
+        color: #18222f;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .id-front-footer {
+        border-top: 1px solid #e2e8f0;
+        background: #f8fafc;
+        padding: 5px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    .id-barcode {
+        height: 18px;
+        width: 118px;
+        background: repeating-linear-gradient(
+            90deg,
+            #0d2b45 0px, #0d2b45 2px,
+            transparent 2px, transparent 4px,
+            #0d2b45 4px, #0d2b45 5px,
+            transparent 5px, transparent 8px,
+            #0d2b45 8px, #0d2b45 11px,
+            transparent 11px, transparent 13px
+        );
+        opacity: 0.85;
+    }
+
+    .id-validity {
+        font-size: 7.5px;
+        font-weight: 700;
+        color: #0d2b45;
+        text-transform: uppercase;
+        text-align: right;
+        line-height: 1.25;
+    }
+
+    /* Back Card */
+    .id-back-header {
+        background: #f1f5f9;
+        border-bottom: 1.5px solid #cbd5e1;
+        padding: 7px 12px;
+        text-align: center;
+        flex-shrink: 0;
+    }
+
+    .id-back-unit {
+        font-size: 10.5px;
+        font-weight: 800;
+        color: #0d2b45;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        line-height: 1.2;
+    }
+
+    .id-back-hq {
+        font-size: 8px;
+        color: #475569;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+    }
+
+    .id-back-body {
+        flex: 1;
+        padding: 9px 12px 6px;
+        font-size: 8.8px;
+        line-height: 1.48;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .id-back-note {
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-radius: 4px;
+        padding: 4px 7px;
+        font-size: 7.4px;
+        color: #78350f;
+        line-height: 1.3;
+        text-align: center;
+    }
+
+    .id-back-sigs {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 12px;
+        padding-top: 8px;
+    }
+
+    .id-sig-box {
+        flex: 1;
+        text-align: center;
+        border-top: 1px solid #0d2b45;
+        padding-top: 3px;
+        margin-top: 18px;
+        font-size: 7.5px;
+        font-weight: 700;
+        color: #0d2b45;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .id-back-footer {
+        background: #0d2b45;
+        color: #f5c24b;
+        font-size: 7.5px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-align: center;
+        padding: 4px 8px;
+        text-transform: uppercase;
+        flex-shrink: 0;
+    }
+
+    /* Exact CR80 Print Output (Only ID Cards Print!) */
     @media print {
-        .navbar-ncc, footer, .no-print {
+        @page {
+            size: A4 landscape;
+            margin: 14mm;
+        }
+        body * {
+            visibility: hidden !important;
+        }
+        #idCardPrintArea,
+        #idCardPrintArea * {
+            visibility: visible !important;
+        }
+        #idCardPrintArea {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            display: flex !important;
+            justify-content: center !important;
+            align-items: flex-start !important;
+            gap: 10mm !important;
+            padding: 10mm 0 !important;
+            background: #ffffff !important;
+        }
+        .id-card-side-label {
             display: none !important;
         }
-        body {
-            background-color: #ffffff !important;
-        }
-        .card-custom {
+        .ncc-id-card {
             box-shadow: none !important;
-            border: 1px solid #ccc !important;
+            width: 85.6mm !important;
+            height: 54mm !important;
+            border-radius: 3mm !important;
+            border: 0.4mm dashed #475569 !important;
+            break-inside: avoid;
         }
     }
 </style>
@@ -46,8 +402,8 @@
                         <i class="bi bi-lock-fill me-1"></i> Certificate (Passed Out Only)
                     </button>
                 @endif
-                <button type="button" class="btn btn-outline-dark" onclick="window.print()">
-                    <i class="bi bi-printer-fill me-1"></i> Print ID Card
+                <button type="button" class="btn btn-outline-dark" onclick="openIdCardModal()">
+                    <i class="bi bi-person-vcard-fill me-1"></i> Print ID Card
                 </button>
                 <a href="{{ route('cadets.edit', $cadet) }}" class="btn btn-warning text-dark fw-medium">
                     <i class="bi bi-pencil-square me-1"></i> Edit Records
@@ -229,6 +585,163 @@
         </div>
     </div>
 
+    <!-- Genuine CR80 NCC ID Card Preview & Print Modal -->
+    <div class="modal fade" id="idCardModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-xl">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header text-white" style="background: #0d2b45;">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-person-vcard-fill fs-5 text-warning"></i>
+                        <h5 class="modal-title fw-bold heading-font mb-0">NCC Cadet Identity Card (CR80 Print Ready)</h5>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body bg-light p-4">
+                    <div id="idCardPrintArea" class="id-cards-wrapper">
+                        <!-- FRONT SIDE -->
+                        <div>
+                            <div class="id-card-side-label">Front Side</div>
+                            <div class="ncc-id-card">
+                                <div class="id-tricolor"></div>
+                                <div class="id-front-header">
+                                    <div class="d-flex align-items-center gap-2 min-w-0">
+                                        <img src="{{ asset('images/ncc-logo.png') }}" alt="NCC Emblem">
+                                        <div style="min-width: 0;">
+                                            <div class="id-front-org">NATIONAL CADET CORPS</div>
+                                            <div class="id-front-sub">{{ $cadet->unit?->state ?? 'Gujarat' }} Dte &bull; {{ $cadet->unit?->name ?? 'NCC Unit' }}</div>
+                                        </div>
+                                    </div>
+                                    <span class="id-tag-pill">ID Card</span>
+                                </div>
+
+                                <div class="id-front-body">
+                                    <img src="{{ asset('images/ncc-logo.png') }}" alt="" class="id-watermark" aria-hidden="true">
+
+                                    <div class="id-photo-col">
+                                        <div class="id-photo-frame">
+                                            <img src="{{ $cadet->photo_url }}" alt="{{ $cadet->name }}">
+                                        </div>
+                                        <div class="id-blood-pill">
+                                            <i class="bi bi-droplet-fill"></i> {{ $cadet->blood_group ?? 'N/A' }}
+                                        </div>
+                                    </div>
+
+                                    <div class="id-info-col">
+                                        <div>
+                                            <div class="id-cadet-name" title="{{ $cadet->name }}">{{ $cadet->name }}</div>
+                                            <div class="id-rank-line">{{ $cadet->rank }} &bull; {{ $cadet->wing }} ({{ $cadet->category }})</div>
+                                        </div>
+
+                                        <div class="id-fields">
+                                            <div class="id-field-row">
+                                                <span class="id-field-label">Roll No</span>
+                                                <span class="id-field-val font-monospace">{{ $cadet->roll_number }}</span>
+                                            </div>
+                                            <div class="id-field-row">
+                                                <span class="id-field-label">Reg. No</span>
+                                                <span class="id-field-val font-monospace">{{ $cadet->enrollment_no ?? 'N/A' }}</span>
+                                            </div>
+                                            <div class="id-field-row">
+                                                <span class="id-field-label">DOB</span>
+                                                <span class="id-field-val">{{ $cadet->date_of_birth?->format('d-m-Y') ?? 'N/A' }}</span>
+                                            </div>
+                                            <div class="id-field-row">
+                                                <span class="id-field-label">Joined</span>
+                                                <span class="id-field-val">{{ $cadet->joined_date?->format('d-m-Y') ?? 'N/A' }}</span>
+                                            </div>
+                                            <div class="id-field-row">
+                                                <span class="id-field-label">Institute</span>
+                                                <span class="id-field-val" title="{{ $cadet->college }}">{{ $cadet->college }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="id-front-footer">
+                                    <div>
+                                        <div class="id-barcode" aria-hidden="true"></div>
+                                        <div style="font-size: 6.8px; color: #475569; letter-spacing: 0.7px;" class="font-monospace">{{ $cadet->roll_number }}</div>
+                                    </div>
+                                    <div class="id-validity">
+                                        @if ($cadet->status === 'Passed Out')
+                                            <div style="color: #15803d;">Status: Passed Out</div>
+                                            <div>Cert: {{ $cadet->ncc_certificate }}</div>
+                                        @else
+                                            <div>Valid Upto: {{ $cadet->joined_date ? $cadet->joined_date->copy()->addYears(3)->format('M Y') : 'N/A' }}</div>
+                                            <div style="color: #475569;">Status: {{ $cadet->status }}</div>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BACK SIDE -->
+                        <div>
+                            <div class="id-card-side-label">Back Side</div>
+                            <div class="ncc-id-card">
+                                <div class="id-tricolor"></div>
+                                <div class="id-back-header">
+                                    <div class="id-back-unit">{{ $cadet->unit?->name ?? 'National Cadet Corps Unit' }}</div>
+                                    <div class="id-back-hq">
+                                        {{ $cadet->unit?->group_hq ?? 'Gujarat Group HQ' }} &bull; {{ $cadet->unit?->district ?? 'Gujarat' }}, {{ $cadet->unit?->state ?? 'India' }}
+                                    </div>
+                                </div>
+
+                                <div class="id-back-body">
+                                    <div class="id-fields">
+                                        <div class="id-field-row">
+                                            <span class="id-field-label">Mobile</span>
+                                            <span class="id-field-val font-monospace">+91 {{ $cadet->phone }}</span>
+                                        </div>
+                                        <div class="id-field-row">
+                                            <span class="id-field-label">Email</span>
+                                            <span class="id-field-val">{{ $cadet->email ?? 'N/A' }}</span>
+                                        </div>
+                                        <div class="id-field-row">
+                                            <span class="id-field-label">Course</span>
+                                            <span class="id-field-val">{{ $cadet->course ?? 'N/A' }} (Year {{ $cadet->year }})</span>
+                                        </div>
+                                        <div class="id-field-row">
+                                            <span class="id-field-label">Cert</span>
+                                            <span class="id-field-val">{{ $cadet->ncc_certificate !== 'None' ? 'Certificate "' . $cadet->ncc_certificate . '"' : 'Enrolled (In Progress)' }}</span>
+                                        </div>
+                                        <div class="id-field-row" style="align-items: flex-start;">
+                                            <span class="id-field-label">Address</span>
+                                            <span class="id-field-val" style="white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25;">{{ $cadet->address }}</span>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <div class="id-back-note">
+                                            This identity card is non-transferable and remains the property of NCC. If found, please return to the nearest NCC Unit or Police Station.
+                                        </div>
+                                        <div class="id-back-sigs">
+                                            <div class="id-sig-box">Cadet Signature</div>
+                                            <div class="id-sig-box">Commanding Officer</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="id-back-footer">
+                                    एकता और अनुशासन &bull; Unity and Discipline
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-white">
+                    <small class="text-muted me-auto">
+                        <i class="bi bi-info-circle me-1"></i> Prints both Front &amp; Back at standard CR80 pocket card size (85.6 &times; 54 mm).
+                    </small>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-ncc-primary btn-sm px-3" onclick="window.print()">
+                        <i class="bi bi-printer-fill me-1"></i> Print ID Card
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Delete Confirmation Modal -->
     <div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
@@ -262,11 +775,16 @@
 
 @section('scripts')
 <script>
+    function openIdCardModal() {
+        const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('idCardModal'));
+        modal.show();
+    }
+
     function confirmDelete(actionUrl, cadetName, cadetRoll) {
         document.getElementById('deleteForm').action = actionUrl;
         document.getElementById('deleteCadetName').textContent = cadetName;
         document.getElementById('deleteCadetRoll').textContent = cadetRoll;
-        const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteModal'));
         modal.show();
     }
 </script>
