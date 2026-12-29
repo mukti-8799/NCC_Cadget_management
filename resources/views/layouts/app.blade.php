@@ -185,7 +185,7 @@
     <nav class="navbar navbar-expand-lg navbar-dark navbar-ncc sticky-top">
         <div class="container-fluid px-lg-5">
             <a class="navbar-brand d-flex align-items-center gap-2" href="{{ route('cadets.index') }}">
-                <span class="fs-3 text-warning"><i class="bi bi-shield-shaded"></i></span>
+                <img src="{{ asset('images/ncc-logo.png') }}" alt="NCC Emblem" style="height: 46px; width: auto; object-fit: contain;">
                 <div>
                     <div class="fw-bold fs-5 heading-font text-white mb-0 lh-1">NATIONAL CADET CORPS</div>
                     <small class="text-warning text-opacity-75" style="font-size: 0.72rem; letter-spacing: 1px;">
@@ -203,21 +203,6 @@
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('cadets.index') ? 'active text-warning fw-semibold' : '' }}" href="{{ route('cadets.index') }}">
                             <i class="bi bi-people-fill me-1"></i> Cadet Directory
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('cadets.create') ? 'active text-warning fw-semibold' : '' }}" href="{{ route('cadets.create') }}">
-                            <i class="bi bi-person-plus-fill me-1"></i> Enroll Cadet
-                        </a>
-                    </li>
-                    <li class="nav-item ms-lg-2">
-                        <a href="{{ route('cadets.export', request()->query()) }}" class="btn btn-sm btn-outline-light rounded-pill px-3">
-                            <i class="bi bi-download me-1"></i> Export CSV
-                        </a>
-                    </li>
-                    <li class="nav-item ms-lg-1">
-                        <a href="{{ route('cadets.create') }}" class="btn btn-sm btn-ncc-gold rounded-pill px-3 shadow-sm">
-                            <i class="bi bi-plus-circle me-1"></i> Add Cadet
                         </a>
                     </li>
                 </ul>
@@ -264,4 +249,3 @@
     @yield('scripts')
 </body>
 </html>
-

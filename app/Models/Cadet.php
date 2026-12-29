@@ -75,6 +75,35 @@ class Cadet extends Model
     }
 
     /**
+     * Check whether the cadet is eligible for a completion certificate.
+     */
+    public function getIsPassedOutAttribute(): bool
+    {
+        return $this->status === 'Passed Out';
+    }
+
+    /**
+     * Deterministic official-style certificate reference number.
+     */
+    public function getCertificateNumberAttribute(): string
+    {
+        $wingCode = match ($this->wing) {
+            'Army' => 'ARMY',
+            'Navy' => 'NAVY',
+            'Air Force' => 'AIR',
+            default => 'NCC',
+        };
+
+        $certCode = $this->ncc_certificate !== 'None'
+            ? $this->ncc_certificate
+            : 'COMP';
+
+        $year = $this->updated_at?->format('Y') ?? date('Y');
+
+        return sprintf('NCC/GUJ/%s/%s/%s/%04d', $wingCode, $certCode, $year, $this->id);
+    }
+
+    /**
      * Photo URL helper (handles default avatar if photo is null).
      */
     public function getPhotoUrlAttribute(): string

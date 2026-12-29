@@ -148,4 +148,31 @@ class CadetTest extends TestCase
         $response->assertStatus(200);
         $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
     }
+
+    public function test_passed_out_cadet_can_generate_certificate(): void
+    {
+        $cadet = Cadet::where('status', 'Passed Out')->firstOrFail();
+
+        $response = $this->get(route('cadets.certificate', $cadet));
+        $response->assertStatus(200);
+        $response->assertSee($cadet->name);
+        $response->assertSee($cadet->certificate_number);
+    }
+
+    public function test_active_cadet_is_blocked_from_certificate_by_middleware(): void
+    {
+        $cadet = Cadet::where('status', 'Active')->firstOrFail();
+
+        $response = $this->get(route('cadets.certificate', $cadet));
+        $response->assertRedirect(route('cadets.show', $cadet));
+        $response->assertSessionHas('error');
+    }
+
+    public function test_inactive_cadet_gets_403_json_from_certificate_middleware(): void
+    {
+        $cadet = Cadet::where('status', 'Inactive')->firstOrFail();
+
+        $response = $this->getJson(route('cadets.certificate', $cadet));
+        $response->assertStatus(403);
+    }
 }

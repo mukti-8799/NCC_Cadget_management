@@ -275,5 +275,16 @@ class CadetController extends Controller
 
         return response()->stream($callback, 200, $headers);
     }
+
+    /**
+     * Display printable NCC Certificate for a Passed Out cadet.
+     * Protected by EnsureCadetPassedOut ('passed.out') middleware.
+     */
+    public function certificate(Cadet $cadet): View
+    {
+        $cadet->load('unit');
+
+        return view('cadets.certificate', compact('cadet'));
+    }
 }
 

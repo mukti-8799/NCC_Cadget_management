@@ -36,7 +36,16 @@
                 </h2>
                 <p class="text-muted mb-0">Official service record and verification document for NCC Cadet.</p>
             </div>
-            <div class="d-flex gap-2">
+            <div class="d-flex flex-wrap gap-2">
+                @if ($cadet->is_passed_out)
+                    <a href="{{ route('cadets.certificate', $cadet) }}" class="btn btn-success fw-medium">
+                        <i class="bi bi-award-fill me-1"></i> Generate Certificate
+                    </a>
+                @else
+                    <button type="button" class="btn btn-outline-secondary" disabled title="Certificate is only available for Passed Out cadets">
+                        <i class="bi bi-lock-fill me-1"></i> Certificate (Passed Out Only)
+                    </button>
+                @endif
                 <button type="button" class="btn btn-outline-dark" onclick="window.print()">
                     <i class="bi bi-printer-fill me-1"></i> Print ID Card
                 </button>

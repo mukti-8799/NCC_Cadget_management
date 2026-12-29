@@ -101,6 +101,15 @@
                                 <i class="bi bi-card-text"></i>
                             </a>
 
+                            @if ($cadet->is_passed_out)
+                                <!-- Certificate Link (Passed Out only) -->
+                                <a href="{{ route('cadets.certificate', $cadet) }}"
+                                   class="btn btn-outline-success"
+                                   title="Generate Certificate">
+                                    <i class="bi bi-award"></i>
+                                </a>
+                            @endif
+
                             <!-- Edit Link -->
                             <a href="{{ route('cadets.edit', $cadet) }}" 
                                class="btn btn-outline-warning text-dark" 
