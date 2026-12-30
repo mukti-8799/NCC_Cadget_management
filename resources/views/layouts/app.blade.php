@@ -184,7 +184,12 @@
     <!-- Navigation Bar -->
     <nav class="navbar navbar-expand-lg navbar-dark navbar-ncc sticky-top">
         <div class="container-fluid px-lg-5">
-            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ route('cadets.index') }}">
+            @php
+                $brandUrl = auth()->check()
+                    ? (auth()->user()->isAdmin() ? route('cadets.index') : route('user.portal'))
+                    : route('login');
+            @endphp
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ $brandUrl }}">
                 <img src="{{ asset('images/ncc-logo.png') }}" alt="NCC Emblem" style="height: 46px; width: auto; object-fit: contain;">
                 <div>
                     <div class="fw-bold fs-5 heading-font text-white mb-0 lh-1">NATIONAL CADET CORPS</div>
@@ -200,11 +205,42 @@
 
             <div class="collapse navbar-collapse" id="nccNavbar">
                 <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('cadets.index') ? 'active text-warning fw-semibold' : '' }}" href="{{ route('cadets.index') }}">
-                            <i class="bi bi-people-fill me-1"></i> Cadet Directory
-                        </a>
-                    </li>
+                    @auth
+                        @if (auth()->user()->isAdmin())
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('cadets.index') ? 'active text-warning fw-semibold' : '' }}" href="{{ route('cadets.index') }}">
+                                    <i class="bi bi-people-fill me-1"></i> Cadet Directory
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('cadets.create') ? 'active text-warning fw-semibold' : '' }}" href="{{ route('cadets.create') }}">
+                                    <i class="bi bi-person-plus-fill me-1"></i> Enroll Cadet
+                                </a>
+                            </li>
+                        @else
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('user.portal') ? 'active text-warning fw-semibold' : '' }}" href="{{ route('user.portal') }}">
+                                    <i class="bi bi-person-badge-fill me-1"></i> My Profile
+                                </a>
+                            </li>
+                        @endif
+
+                        <li class="nav-item ms-lg-2 d-flex align-items-center gap-2">
+                            <span class="navbar-brand-badge">
+                                <i class="bi {{ auth()->user()->isAdmin() ? 'bi-shield-lock-fill' : 'bi-person-fill' }} me-1"></i>
+                                {{ auth()->user()->isAdmin() ? 'Admin' : 'Cadet' }}: {{ auth()->user()->name }}
+                            </span>
+                        </li>
+
+                        <li class="nav-item">
+                            <form action="{{ route('logout') }}" method="POST" class="d-inline">
+                                @csrf
+                                <button type="submit" class="btn btn-outline-warning btn-sm px-3 fw-semibold">
+                                    <i class="bi bi-box-arrow-right me-1"></i> Logout
+                                </button>
+                            </form>
+                        </li>
+                    @endauth
                 </ul>
             </div>
         </div>
@@ -236,10 +272,10 @@
     <footer class="py-3 mt-5">
         <div class="container text-center">
             <p class="mb-1 text-white-50">
-                <strong class="text-white">National Cadet Corps (NCC)</strong> Cadet Management & Database Portal
+                &copy; {{ date('Y') }} <strong class="text-white">National Cadet Corps (NCC)</strong> &mdash; Cadet Management Portal
             </p>
             <small class="text-secondary">
-                Built with Laravel 12 & MySQL/MariaDB &bull; Unity and Discipline
+                एकता और अनुशासन &bull; Unity and Discipline &bull; Battalion Record System
             </small>
         </div>
     </footer>

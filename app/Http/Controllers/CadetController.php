@@ -6,8 +6,10 @@ use App\Http\Requests\StoreCadetRequest;
 use App\Http\Requests\UpdateCadetRequest;
 use App\Models\Cadet;
 use App\Models\Unit;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\View\View;
 
@@ -111,6 +113,15 @@ class CadetController extends Controller
     {
         $validated = $request->validated();
 
+        $loginEmail = $validated['login_email'];
+        $password = $validated['password'];
+        unset($validated['login_email'], $validated['password']);
+
+        // Default contact email to login email if not separately entered
+        if (empty($validated['email'])) {
+            $validated['email'] = $loginEmail;
+        }
+
         // Handle Photo Upload
         if ($request->hasFile('photo')) {
             $uploadPath = public_path('uploads/cadets');
@@ -124,10 +135,22 @@ class CadetController extends Controller
             $validated['photo'] = $fileName;
         }
 
-        $cadet = Cadet::create($validated);
+        $cadet = DB::transaction(function () use ($validated, $loginEmail, $password) {
+            $cadet = Cadet::create($validated);
+
+            User::create([
+                'name' => $cadet->name,
+                'email' => $loginEmail,
+                'password' => $password,
+                'role' => 'user',
+                'cadet_id' => $cadet->id,
+            ]);
+
+            return $cadet;
+        });
 
         return redirect()->route('cadets.index')
-            ->with('success', "Cadet \"{$cadet->name}\" ({$cadet->roll_number}) has been successfully enrolled!");
+            ->with('success', "Cadet \"{$cadet->name}\" ({$cadet->roll_number}) enrolled with login ID \"{$loginEmail}\"!");
     }
 
     /**
@@ -135,7 +158,7 @@ class CadetController extends Controller
      */
     public function show(Request $request, Cadet $cadet): View|\Illuminate\Http\JsonResponse
     {
-        $cadet->load('unit');
+        $cadet->load(['unit', 'user']);
 
         if ($request->ajax() || $request->wantsJson()) {
             return response()->json([
@@ -155,6 +178,7 @@ class CadetController extends Controller
      */
     public function edit(Cadet $cadet): View
     {
+        $cadet->load('user');
         $units = Unit::orderBy('name')->get();
         return view('cadets.edit', compact('cadet', 'units'));
     }
@@ -165,6 +189,14 @@ class CadetController extends Controller
     public function update(UpdateCadetRequest $request, Cadet $cadet): RedirectResponse
     {
         $validated = $request->validated();
+
+        $loginEmail = $validated['login_email'];
+        $newPassword = $validated['password'] ?? null;
+        unset($validated['login_email'], $validated['password']);
+
+        if (empty($validated['email'])) {
+            $validated['email'] = $loginEmail;
+        }
 
         // Handle Photo Upload
         if ($request->hasFile('photo')) {
@@ -184,10 +216,32 @@ class CadetController extends Controller
             $validated['photo'] = $fileName;
         }
 
-        $cadet->update($validated);
+        DB::transaction(function () use ($cadet, $validated, $loginEmail, $newPassword) {
+            $cadet->update($validated);
+
+            $user = $cadet->user;
+            if ($user) {
+                $userData = [
+                    'name' => $cadet->name,
+                    'email' => $loginEmail,
+                ];
+                if (! empty($newPassword)) {
+                    $userData['password'] = $newPassword;
+                }
+                $user->update($userData);
+            } else {
+                User::create([
+                    'name' => $cadet->name,
+                    'email' => $loginEmail,
+                    'password' => $newPassword ?: 'cadet123',
+                    'role' => 'user',
+                    'cadet_id' => $cadet->id,
+                ]);
+            }
+        });
 
         return redirect()->route('cadets.index')
-            ->with('success', "Cadet \"{$cadet->name}\" records updated successfully!");
+            ->with('success', "Cadet \"{$cadet->name}\" records and login credentials updated successfully!");
     }
 
     /**
@@ -206,10 +260,13 @@ class CadetController extends Controller
             }
         }
 
-        $cadet->delete();
+        DB::transaction(function () use ($cadet) {
+            $cadet->user?->delete();
+            $cadet->delete();
+        });
 
         return redirect()->route('cadets.index')
-            ->with('success', "Cadet \"{$name}\" ({$roll}) was removed from the directory.");
+            ->with('success', "Cadet \"{$name}\" ({$roll}) and linked login account were removed from the directory.");
     }
 
     /**

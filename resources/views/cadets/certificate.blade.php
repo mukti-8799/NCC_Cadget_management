@@ -384,7 +384,7 @@
     <!-- Screen-Only Action Toolbar -->
     <div class="cert-toolbar no-print">
         <div class="d-flex align-items-center gap-3">
-            <a href="{{ route('cadets.show', $cadet) }}" class="btn btn-sm btn-outline-light">
+            <a href="{{ auth()->user()?->isUser() ? route('user.portal') : route('cadets.show', $cadet) }}" class="btn btn-sm btn-outline-light">
                 <i class="bi bi-arrow-left me-1"></i> Back to Profile
             </a>
             <span class="small text-white-50">

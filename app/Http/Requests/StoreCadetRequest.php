@@ -22,6 +22,8 @@ class StoreCadetRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'login_email' => 'required|email|max:150|unique:users,email',
+            'password' => 'required|string|min:6|confirmed',
             'name' => 'required|string|min:2|max:150',
             'roll_number' => 'required|string|max:30|unique:cadets,roll_number',
             'enrollment_no' => 'nullable|string|max:40|unique:cadets,enrollment_no',
@@ -52,6 +54,12 @@ class StoreCadetRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'login_email.required' => 'Login email ID is required so the cadet can sign in.',
+            'login_email.email' => 'Please enter a valid login email address.',
+            'login_email.unique' => 'This login email ID is already in use by another account.',
+            'password.required' => 'Please set a password for this cadet login.',
+            'password.min' => 'Password must be at least 6 characters long.',
+            'password.confirmed' => 'Password confirmation does not match.',
             'name.required' => 'Cadet full name is required.',
             'roll_number.required' => 'Roll number / Cadet ID is required.',
             'roll_number.unique' => 'This Roll number is already registered for another cadet.',

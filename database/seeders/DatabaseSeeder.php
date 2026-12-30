@@ -15,6 +15,15 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // 0. Create Default Admin Account
+        User::create([
+            'name' => 'NCC Admin Officer',
+            'email' => 'admin@ncc.gov.in',
+            'password' => 'admin123',
+            'role' => 'admin',
+            'cadet_id' => null,
+        ]);
+
         // 1. Create Units
         $unitArmy1 = Unit::create([
             'name' => '1st Gujarat Battalion NCC',
@@ -273,7 +282,18 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($cadets as $data) {
-            Cadet::create($data);
+            $cadet = Cadet::create($data);
+
+            // Create linked User login account for each cadet
+            if (! empty($cadet->email)) {
+                User::create([
+                    'name' => $cadet->name,
+                    'email' => $cadet->email,
+                    'password' => 'cadet123',
+                    'role' => 'user',
+                    'cadet_id' => $cadet->id,
+                ]);
+            }
         }
     }
 }

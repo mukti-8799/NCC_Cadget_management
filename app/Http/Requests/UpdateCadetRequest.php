@@ -24,8 +24,16 @@ class UpdateCadetRequest extends FormRequest
     {
         $cadet = $this->route('cadet');
         $cadetId = is_object($cadet) ? $cadet->id : $cadet;
+        $userId = is_object($cadet) ? $cadet->user?->id : null;
 
         return [
+            'login_email' => [
+                'required',
+                'email',
+                'max:150',
+                Rule::unique('users', 'email')->ignore($userId),
+            ],
+            'password' => 'nullable|string|min:6|confirmed',
             'name' => 'required|string|min:2|max:150',
             'roll_number' => [
                 'required',
@@ -66,6 +74,11 @@ class UpdateCadetRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'login_email.required' => 'Login email ID is required for the cadet account.',
+            'login_email.email' => 'Please enter a valid login email address.',
+            'login_email.unique' => 'This login email ID is already in use by another account.',
+            'password.min' => 'New password must be at least 6 characters long.',
+            'password.confirmed' => 'New password confirmation does not match.',
             'name.required' => 'Cadet full name is required.',
             'roll_number.required' => 'Roll number / Cadet ID is required.',
             'roll_number.unique' => 'This Roll number is already registered for another cadet.',

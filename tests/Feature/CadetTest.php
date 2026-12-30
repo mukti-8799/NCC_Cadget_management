@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Cadet;
 use App\Models\Unit;
+use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -12,10 +13,14 @@ class CadetTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected User $admin;
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed(DatabaseSeeder::class);
+        $this->admin = User::where('role', 'admin')->firstOrFail();
+        $this->actingAs($this->admin);
     }
 
     public function test_cadet_directory_loads_successfully(): void
@@ -44,6 +49,9 @@ class CadetTest extends TestCase
         $unit = Unit::first();
 
         $data = [
+            'login_email' => 'siddharth.login@example.com',
+            'password' => 'secret123',
+            'password_confirmation' => 'secret123',
             'name' => 'Siddharth Dave',
             'roll_number' => 'CAD-TEST-999',
             'enrollment_no' => 'GUJ/24/SDA/99999',
@@ -72,6 +80,10 @@ class CadetTest extends TestCase
             'roll_number' => 'CAD-TEST-999',
             'name' => 'Siddharth Dave',
         ]);
+        $this->assertDatabaseHas('users', [
+            'email' => 'siddharth.login@example.com',
+            'role' => 'user',
+        ]);
     }
 
     public function test_validation_fails_on_duplicate_roll_number(): void
@@ -79,6 +91,9 @@ class CadetTest extends TestCase
         $unit = Unit::first();
 
         $data = [
+            'login_email' => 'another.cadet@example.com',
+            'password' => 'secret123',
+            'password_confirmation' => 'secret123',
             'name' => 'Another Cadet',
             'roll_number' => 'CAD-2024-001', // Already exists in seed
             'unit_id' => $unit->id,
@@ -102,9 +117,10 @@ class CadetTest extends TestCase
 
     public function test_cadet_can_be_updated(): void
     {
-        $cadet = Cadet::first();
+        $cadet = Cadet::with('user')->first();
 
         $data = [
+            'login_email' => $cadet->user->email,
             'name' => $cadet->name . ' Updated',
             'roll_number' => $cadet->roll_number,
             'enrollment_no' => $cadet->enrollment_no,
@@ -134,12 +150,16 @@ class CadetTest extends TestCase
 
     public function test_cadet_can_be_deleted(): void
     {
-        $cadet = Cadet::first();
+        $cadet = Cadet::with('user')->first();
         $id = $cadet->id;
+        $userId = $cadet->user?->id;
 
         $response = $this->delete(route('cadets.destroy', $cadet));
         $response->assertRedirect(route('cadets.index'));
         $this->assertDatabaseMissing('cadets', ['id' => $id]);
+        if ($userId) {
+            $this->assertDatabaseMissing('users', ['id' => $userId]);
+        }
     }
 
     public function test_csv_export_works(): void

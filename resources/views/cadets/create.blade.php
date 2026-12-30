@@ -25,32 +25,69 @@
         </div>
     </div>
 
-    <!-- Error Alert If Any -->
-    @if ($errors->any())
-        <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-4" role="alert">
-            <div class="d-flex align-items-center mb-2">
-                <i class="bi bi-exclamation-octagon-fill fs-5 me-2 text-danger"></i>
-                <strong class="fw-bold">Please correct the following errors before submitting:</strong>
-            </div>
-            <ul class="mb-0 ps-4 small">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
-
     <div class="card card-custom mb-5">
         <div class="card-body p-4 p-lg-5">
             <form action="{{ route('cadets.store') }}" method="POST" enctype="multipart/form-data" novalidate>
                 @csrf
 
-                <!-- SECTION 1: CADET IDENTIFICATION -->
+                <!-- SECTION 1: LOGIN CREDENTIALS (SET FIRST BY ADMIN) -->
+                <div class="border-bottom pb-4 mb-4">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span class="badge bg-dark rounded-circle p-2"><i class="bi bi-key-fill text-warning"></i></span>
+                        <div>
+                            <h5 class="fw-bold text-dark mb-0 heading-font">1. Cadet Login Credentials (Set First)</h5>
+                            <small class="text-muted">The cadet will use this Email ID and Password to sign in to their personal portal.</small>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 p-3 rounded-3 bg-light border">
+                        <!-- Login Email ID -->
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold text-dark">Login Email ID <span class="text-danger">*</span></label>
+                            <input type="email"
+                                   name="login_email"
+                                   class="form-control @error('login_email') is-invalid @enderror"
+                                   placeholder="e.g. cadet.name@example.com"
+                                   value="{{ old('login_email') }}"
+                                   autocomplete="off"
+                                   required>
+                            @error('login_email')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <!-- Password -->
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold text-dark">Password <span class="text-danger">*</span></label>
+                            <input type="password"
+                                   name="password"
+                                   class="form-control @error('password') is-invalid @enderror"
+                                   placeholder="Minimum 6 characters"
+                                   autocomplete="new-password"
+                                   required>
+                            @error('password')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <!-- Confirm Password -->
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold text-dark">Confirm Password <span class="text-danger">*</span></label>
+                            <input type="password"
+                                   name="password_confirmation"
+                                   class="form-control"
+                                   placeholder="Re-enter password"
+                                   autocomplete="new-password"
+                                   required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 2: CADET IDENTIFICATION -->
                 <div class="border-bottom pb-4 mb-4">
                     <div class="d-flex align-items-center gap-2 mb-3">
                         <span class="badge bg-primary rounded-circle p-2"><i class="bi bi-person-fill"></i></span>
-                        <h5 class="fw-bold text-dark mb-0 heading-font">1. Personal & Division Details</h5>
+                        <h5 class="fw-bold text-dark mb-0 heading-font">2. Personal & Division Details</h5>
                     </div>
 
                     <div class="row g-3">
@@ -139,11 +176,11 @@
                     </div>
                 </div>
 
-                <!-- SECTION 2: NCC SERVICE & WING DETAILS -->
+                <!-- SECTION 3: NCC SERVICE & WING DETAILS -->
                 <div class="border-bottom pb-4 mb-4">
                     <div class="d-flex align-items-center gap-2 mb-3">
                         <span class="badge bg-warning text-dark rounded-circle p-2"><i class="bi bi-shield-shaded"></i></span>
-                        <h5 class="fw-bold text-dark mb-0 heading-font">2. NCC Wing & Service Credentials</h5>
+                        <h5 class="fw-bold text-dark mb-0 heading-font">3. NCC Wing & Service Credentials</h5>
                     </div>
 
                     <div class="row g-3">
@@ -259,11 +296,11 @@
                     </div>
                 </div>
 
-                <!-- SECTION 3: ACADEMIC & CONTACT PROFILE -->
+                <!-- SECTION 4: ACADEMIC & CONTACT PROFILE -->
                 <div class="border-bottom pb-4 mb-4">
                     <div class="d-flex align-items-center gap-2 mb-3">
                         <span class="badge bg-success rounded-circle p-2"><i class="bi bi-mortarboard-fill"></i></span>
-                        <h5 class="fw-bold text-dark mb-0 heading-font">3. Academic & Contact Information</h5>
+                        <h5 class="fw-bold text-dark mb-0 heading-font">4. Academic & Contact Information</h5>
                     </div>
 
                     <div class="row g-3">
@@ -328,11 +365,11 @@
 
                         <!-- Email -->
                         <div class="col-md-5">
-                            <label class="form-label fw-semibold text-dark">Email Address</label>
+                            <label class="form-label fw-semibold text-dark">Contact Email Address <small class="text-muted fw-normal">(Optional)</small></label>
                             <input type="email" 
                                    name="email" 
                                    class="form-control @error('email') is-invalid @enderror" 
-                                   placeholder="cadet@example.com" 
+                                   placeholder="Leave blank to use Login Email ID" 
                                    value="{{ old('email') }}">
                             @error('email')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -368,11 +405,11 @@
                     </div>
                 </div>
 
-                <!-- SECTION 4: CADET PHOTOGRAPH -->
+                <!-- SECTION 5: CADET PHOTOGRAPH -->
                 <div class="mb-4">
                     <div class="d-flex align-items-center gap-2 mb-3">
                         <span class="badge bg-secondary rounded-circle p-2"><i class="bi bi-camera-fill"></i></span>
-                        <h5 class="fw-bold text-dark mb-0 heading-font">4. Cadet Uniform Photograph</h5>
+                        <h5 class="fw-bold text-dark mb-0 heading-font">5. Cadet Uniform Photograph</h5>
                     </div>
 
                     <div class="row align-items-center g-4">
@@ -423,6 +460,15 @@
                 document.getElementById('photoPreview').src = e.target.result;
             }
             reader.readAsDataURL(file);
+        }
+    });
+
+    // Focus & scroll to the first invalid field when server validation fails
+    document.addEventListener('DOMContentLoaded', function() {
+        const firstInvalid = document.querySelector('.is-invalid');
+        if (firstInvalid) {
+            firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            firstInvalid.focus({ preventScroll: true });
         }
     });
 </script>

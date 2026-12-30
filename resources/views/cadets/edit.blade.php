@@ -31,33 +31,67 @@
         </div>
     </div>
 
-    <!-- Error Alert If Any -->
-    @if ($errors->any())
-        <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-4" role="alert">
-            <div class="d-flex align-items-center mb-2">
-                <i class="bi bi-exclamation-octagon-fill fs-5 me-2 text-danger"></i>
-                <strong class="fw-bold">Please correct the following errors before submitting:</strong>
-            </div>
-            <ul class="mb-0 ps-4 small">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
-
     <div class="card card-custom mb-5">
         <div class="card-body p-4 p-lg-5">
             <form action="{{ route('cadets.update', $cadet) }}" method="POST" enctype="multipart/form-data" novalidate>
                 @csrf
                 @method('PUT')
 
-                <!-- SECTION 1: CADET IDENTIFICATION -->
+                <!-- SECTION 1: LOGIN CREDENTIALS -->
+                <div class="border-bottom pb-4 mb-4">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span class="badge bg-dark rounded-circle p-2"><i class="bi bi-key-fill text-warning"></i></span>
+                        <div>
+                            <h5 class="fw-bold text-dark mb-0 heading-font">1. Cadet Login Credentials</h5>
+                            <small class="text-muted">Update the cadet's login Email ID or leave Password fields blank to keep the current password.</small>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 p-3 rounded-3 bg-light border">
+                        <!-- Login Email ID -->
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold text-dark">Login Email ID <span class="text-danger">*</span></label>
+                            <input type="email"
+                                   name="login_email"
+                                   class="form-control @error('login_email') is-invalid @enderror"
+                                   value="{{ old('login_email', $cadet->user?->email ?? $cadet->email) }}"
+                                   autocomplete="off"
+                                   required>
+                            @error('login_email')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <!-- New Password -->
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold text-dark">New Password <small class="text-muted fw-normal">(Optional)</small></label>
+                            <input type="password"
+                                   name="password"
+                                   class="form-control @error('password') is-invalid @enderror"
+                                   placeholder="Leave blank to keep unchanged"
+                                   autocomplete="new-password">
+                            @error('password')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <!-- Confirm New Password -->
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold text-dark">Confirm New Password</label>
+                            <input type="password"
+                                   name="password_confirmation"
+                                   class="form-control"
+                                   placeholder="Re-enter new password"
+                                   autocomplete="new-password">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 2: CADET IDENTIFICATION -->
                 <div class="border-bottom pb-4 mb-4">
                     <div class="d-flex align-items-center gap-2 mb-3">
                         <span class="badge bg-primary rounded-circle p-2"><i class="bi bi-person-fill"></i></span>
-                        <h5 class="fw-bold text-dark mb-0 heading-font">1. Personal & Division Details</h5>
+                        <h5 class="fw-bold text-dark mb-0 heading-font">2. Personal & Division Details</h5>
                     </div>
 
                     <div class="row g-3">
@@ -145,11 +179,11 @@
                     </div>
                 </div>
 
-                <!-- SECTION 2: NCC SERVICE & WING DETAILS -->
+                <!-- SECTION 3: NCC SERVICE & WING DETAILS -->
                 <div class="border-bottom pb-4 mb-4">
                     <div class="d-flex align-items-center gap-2 mb-3">
                         <span class="badge bg-warning text-dark rounded-circle p-2"><i class="bi bi-shield-shaded"></i></span>
-                        <h5 class="fw-bold text-dark mb-0 heading-font">2. NCC Wing & Service Credentials</h5>
+                        <h5 class="fw-bold text-dark mb-0 heading-font">3. NCC Wing & Service Credentials</h5>
                     </div>
 
                     <div class="row g-3">
@@ -263,11 +297,11 @@
                     </div>
                 </div>
 
-                <!-- SECTION 3: ACADEMIC & CONTACT PROFILE -->
+                <!-- SECTION 4: ACADEMIC & CONTACT PROFILE -->
                 <div class="border-bottom pb-4 mb-4">
                     <div class="d-flex align-items-center gap-2 mb-3">
                         <span class="badge bg-success rounded-circle p-2"><i class="bi bi-mortarboard-fill"></i></span>
-                        <h5 class="fw-bold text-dark mb-0 heading-font">3. Academic & Contact Information</h5>
+                        <h5 class="fw-bold text-dark mb-0 heading-font">4. Academic & Contact Information</h5>
                     </div>
 
                     <div class="row g-3">
@@ -367,11 +401,11 @@
                     </div>
                 </div>
 
-                <!-- SECTION 4: CADET PHOTOGRAPH -->
+                <!-- SECTION 5: CADET PHOTOGRAPH -->
                 <div class="mb-4">
                     <div class="d-flex align-items-center gap-2 mb-3">
                         <span class="badge bg-secondary rounded-circle p-2"><i class="bi bi-camera-fill"></i></span>
-                        <h5 class="fw-bold text-dark mb-0 heading-font">4. Cadet Uniform Photograph</h5>
+                        <h5 class="fw-bold text-dark mb-0 heading-font">5. Cadet Uniform Photograph</h5>
                     </div>
 
                     <div class="row align-items-center g-4">
@@ -422,6 +456,15 @@
                 document.getElementById('photoPreview').src = e.target.result;
             }
             reader.readAsDataURL(file);
+        }
+    });
+
+    // Focus & scroll to the first invalid field when server validation fails
+    document.addEventListener('DOMContentLoaded', function() {
+        const firstInvalid = document.querySelector('.is-invalid');
+        if (firstInvalid) {
+            firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            firstInvalid.focus({ preventScroll: true });
         }
     });
 </script>

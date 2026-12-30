@@ -544,6 +544,15 @@
                                 <span class="text-muted small d-block">Email Address</span>
                                 <strong class="text-dark"><i class="bi bi-envelope text-primary me-1"></i>{{ $cadet->email ?? 'N/A' }}</strong>
                             </div>
+                            <div class="col-sm-12">
+                                <span class="text-muted small d-block">Portal Login ID</span>
+                                @if ($cadet->user)
+                                    <strong class="text-dark"><i class="bi bi-key-fill text-warning me-1"></i>{{ $cadet->user->email }}</strong>
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle ms-2">Account Active</span>
+                                @else
+                                    <span class="text-muted small fst-italic">No login account created yet — set one in Edit Records.</span>
+                                @endif
+                            </div>
                             <div class="col-sm-4">
                                 <span class="text-muted small d-block">Gender</span>
                                 <strong class="text-dark">{{ $cadet->gender }}</strong>

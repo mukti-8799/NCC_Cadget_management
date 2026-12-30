@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Cadet Directory & Database')
+@section('title', 'Admin Dashboard')
 
 @section('content')
 
@@ -8,9 +8,9 @@
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
             <h2 class="fw-bold heading-font text-dark mb-1">
-                <i class="bi bi-person-lines-fill text-primary me-2"></i>NCC Cadet Directory & Database
+                <i class="bi bi-shield-check text-primary me-2"></i>Cadet Management Dashboard
             </h2>
-            <p class="text-muted mb-0">Manage enrolled NCC cadets, update service credentials, and track training records.</p>
+            <p class="text-muted mb-0">View, manage, and maintain all enrolled NCC cadet records, login accounts, and certificates.</p>
         </div>
         <div class="d-flex gap-2">
             <a href="{{ route('cadets.export', request()->query()) }}" class="btn btn-outline-secondary d-flex align-items-center gap-1 shadow-sm">

@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -22,7 +23,33 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
+        'cadet_id',
     ];
+
+    /**
+     * Check whether the user is an administrator.
+     */
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    /**
+     * Check whether the user is a cadet user.
+     */
+    public function isUser(): bool
+    {
+        return $this->role === 'user';
+    }
+
+    /**
+     * Get the cadet profile linked to this user account.
+     */
+    public function cadet(): BelongsTo
+    {
+        return $this->belongsTo(Cadet::class);
+    }
 
     /**
      * The attributes that should be hidden for serialization.

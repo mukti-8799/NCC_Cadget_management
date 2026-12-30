@@ -27,7 +27,9 @@ class EnsureCadetPassedOut
                 ], 404);
             }
 
-            return redirect()->route('cadets.index')
+            $fallbackRoute = $request->user()?->isUser() ? 'user.portal' : 'cadets.index';
+
+            return redirect()->route($fallbackRoute)
                 ->with('error', 'Cadet record not found.');
         }
 
@@ -38,6 +40,11 @@ class EnsureCadetPassedOut
                 return response()->json([
                     'message' => $message,
                 ], 403);
+            }
+
+            if ($request->user()?->isUser()) {
+                return redirect()->route('user.portal')
+                    ->with('error', $message);
             }
 
             return redirect()->route('cadets.show', $cadet)
